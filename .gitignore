@@ -1,0 +1,29 @@
+# System Files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Dependencies
+node_modules/
+package-lock.json
+
+# Local Env
+.env
+.env.local
+
+# EXCLUDE ADMIN & BACKEND (Deploy only Public)
+admin/
+backups/
+n8n_workflows/
+Documentacion_coupontools/
+*.sql
+*.js
+*.txt
+*.json
+!package.json
+!package-lock.json
+
+# Logs
+logs/
+*.log

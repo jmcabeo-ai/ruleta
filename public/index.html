@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎡 Ruleta de Premios</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/wheel.css">
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loader"></div>
+        <p>Cargando ruleta...</p>
+    </div>
+
+    <!-- Login / Access Gate Overlay -->
+    <div id="login-overlay"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; justify-content: center; align-items: center;">
+
+        <!-- Backdrop Blur -->
+        <div
+            style="position: absolute; width: 100%; height: 100%; background: rgba(15, 15, 31, 0.95); backdrop-filter: blur(10px);">
+        </div>
+
+        <!-- Container -->
+        <div id="login-container"
+            style="position: relative; background: rgba(255, 255, 255, 0.05); padding: 40px; border-radius: 20px; text-align: center; max-width: 90%; width: 400px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+
+            <!-- Logo (Optional) -->
+            <img id="login-logo" src="" style="max-height: 80px; margin-bottom: 20px; display: none;">
+
+            <h2 id="login-title" style="margin-bottom: 15px; font-family: 'Outfit', sans-serif; color: white;">🔒 Acceso
+                Restringido</h2>
+            <p id="login-description" style="margin-bottom: 25px; color: rgba(255,255,255,0.7);">Para jugar, necesitamos
+                verificarte.</p>
+
+            <!-- FORM STATE -->
+            <form id="login-form">
+                <div style="margin-bottom: 20px; text-align: left;">
+                    <label id="login-label" for="login-input"
+                        style="display: block; margin-bottom: 8px; font-size: 0.9em; opacity: 0.7; color: white;">Email</label>
+                    <input type="text" id="login-input" required placeholder="tu@email.com"
+                        style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: white; font-size: 16px;">
+
+                    <!-- Hidden field for ticket token -->
+                    <input type="hidden" id="ticket-token">
+
+                    <!-- Secret Code Input (Visible only if required) -->
+                    <div id="login-code-group" style="display: none; margin-top: 15px;">
+                        <label for="login-code"
+                            style="display: block; margin-bottom: 8px; font-size: 0.9em; opacity: 0.7; color: white;">Clave
+                            de Acceso</label>
+                        <input type="text" id="login-code" placeholder="Código..."
+                            style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: white; font-size: 16px; text-transform: uppercase;">
+                    </div>
+                </div>
+                <button type="submit" id="login-submit-btn"
+                    style="width: 100%; padding: 12px; border-radius: 8px; background: linear-gradient(45deg, #FFD700, #FFA500); border: none; color: black; font-weight: bold; cursor: pointer; font-size: 16px; transition: transform 0.2s;">
+                    Acceder
+                </button>
+            </form>
+
+            <!-- REDIRECT STATE (Hidden by default) -->
+            <div id="redirect-state" style="display: none;">
+                <p style="color: #FFD700; font-size: 1.1em; margin-bottom: 20px;">⚠️ Usuario no registrado</p>
+                <p style="color: rgba(255,255,255,0.8); margin-bottom: 25px;">No te encontramos en nuestra base de
+                    datos. Por favor, regístrate primero.</p>
+                <a id="redirect-btn" href="#" target="_blank"
+                    style="display: block; width: 100%; padding: 12px; border-radius: 8px; background: #00E676; color: black; font-weight: bold; text-decoration: none;">
+                    📝 Registrarse Ahora
+                </a>
+                <button onclick="location.reload()"
+                    style="margin-top: 15px; background: none; border: none; color: white; text-decoration: underline; cursor: pointer;">Ya
+                    me he registrado (Recargar)</button>
+            </div>
+
+            <!-- Error Message -->
+            <div id="login-error"
+                style="color: #ff6b6b; margin-top: 20px; font-size: 0.9em; display: none; padding: 10px; background: rgba(255,0,0,0.1); border-radius: 4px;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div id="app" class="app-container" style="display: none;">
+        <!-- Header con logo -->
+        <header class="header">
+            <img id="logo" src="" alt="Logo" class="logo" style="display: none;">
+            <h1 id="roulette-title" class="title">¡Gira y Gana!</h1>
+        </header>
+
+        <!-- Ruleta -->
+        <div class="wheel-container">
+            <div class="wheel-frame">
+                <canvas id="wheel-canvas" width="350" height="350"></canvas>
+                <div class="wheel-center">
+                    <button id="spin-btn" class="spin-button">
+                        <span>GIRAR</span>
+                    </button>
+                </div>
+                <div class="wheel-pointer"></div>
+            </div>
+        </div>
+
+        <!-- Instrucciones -->
+        <div class="instructions">
+            <p id="instruction-text">Pulsa el botón central para girar</p>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Powered by Omnia</p>
+        </footer>
+    </div>
+
+    <!-- Modal Resultado -->
+    <div id="result-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div id="result-icon" class="result-icon"></div>
+            <h2 id="result-title"></h2>
+            <p id="result-message"></p>
+            <img id="result-image" src="" alt="" style="display: none;">
+            <div id="coupon-container" style="display: none;">
+                <a id="coupon-link" href="" target="_blank" class="coupon-button">
+                    🎁 RECLAMAR PREMIO
+                </a>
+            </div>
+            <button id="close-modal" class="close-button">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Config -->
+    <script>
+        // Supabase config
+        const SUPABASE_URL = 'https://cgxvsyswprrkrujpgdec.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNneHZzeXN3cHJya3J1anBnZGVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ5Mzg1OTAsImV4cCI6MjA4MDUxNDU5MH0.9-gnj4Ml5gWMA6FDRCG45pc1Ja7y0FHFk6NsGcntvEw';
+
+        // Get slug from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const ROULETTE_SLUG = urlParams.get('r') || window.location.pathname.split('/').pop() || 'demo';
+    </script>
+
+    <!-- Wheel Logic -->
+    <script src="js/wheel.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,531 @@
+/* ========================================
+   RULETA DE PREMIOS - ESTILOS
+   ======================================== */
+
+:root {
+    /* Colores por defecto - se sobrescriben dinámicamente */
+    --primary-color: #FF6B35;
+    --secondary-color: #004E89;
+    --background-color: #1a1a2e;
+    --text-color: #FFFFFF;
+    --accent-color: #FFD700;
+    --button-color: #FFD700;
+    --button-text-color: #1a1a2e;
+
+    /* Gradientes */
+    --gradient-primary: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    --gradient-gold: linear-gradient(135deg, #FFD700, #FFA500);
+    --gradient-button: linear-gradient(135deg, var(--button-color), color-mix(in srgb, var(--button-color), #000 20%));
+
+    /* Sombras */
+    --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.3);
+    --shadow-glow: 0 0 30px rgba(255, 107, 53, 0.5);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--background-color);
+    color: var(--text-color);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ========================================
+   LOADING SCREEN
+   ======================================== */
+
+.loading-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--background-color);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.loader {
+    width: 60px;
+    height: 60px;
+    border: 4px solid rgba(255, 255, 255, 0.1);
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.loading-screen p {
+    margin-top: 20px;
+    font-size: 1.1rem;
+    opacity: 0.8;
+}
+
+/* ========================================
+   APP CONTAINER
+   ======================================== */
+
+.app-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    background: var(--background-color);
+    background-image:
+        radial-gradient(ellipse at top, rgba(255, 107, 53, 0.1) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom, rgba(0, 78, 137, 0.1) 0%, transparent 50%);
+}
+
+/* ========================================
+   HEADER
+   ======================================== */
+
+.header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.logo {
+    max-width: 120px;
+    max-height: 80px;
+    margin-bottom: 10px;
+    filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.3));
+}
+
+.title {
+    font-size: 2rem;
+    font-weight: 800;
+    background: var(--gradient-gold);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    animation: titlePulse 2s ease-in-out infinite;
+}
+
+@keyframes titlePulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.02);
+    }
+}
+
+/* ========================================
+   WHEEL CONTAINER
+   ======================================== */
+
+.wheel-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 400px;
+}
+
+.wheel-frame {
+    position: relative;
+    width: 350px;
+    height: 350px;
+}
+
+#wheel-canvas {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 10px 40px rgba(0, 0, 0, 0.4));
+    transition: filter 0.3s ease;
+}
+
+#wheel-canvas.spinning {
+    filter: drop-shadow(0 10px 60px rgba(255, 107, 53, 0.6));
+}
+
+/* Centro de la ruleta */
+.wheel-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+}
+
+.spin-button {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 4px solid var(--button-color);
+    background: var(--button-color);
+    color: var(--button-text-color);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow:
+        0 4px 20px rgba(0, 0, 0, 0.4),
+        inset 0 -4px 10px rgba(0, 0, 0, 0.2),
+        inset 0 4px 10px rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.spin-button:hover:not(:disabled) {
+    transform: scale(1.1);
+    box-shadow:
+        0 6px 30px color-mix(in srgb, var(--button-color), transparent 40%),
+        inset 0 -4px 10px rgba(0, 0, 0, 0.2),
+        inset 0 4px 10px rgba(255, 255, 255, 0.4);
+}
+
+.spin-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.spin-button.spinning {
+    animation: buttonPulse 0.5s ease-in-out infinite;
+}
+
+@keyframes buttonPulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 20px rgba(255, 107, 53, 0.4);
+    }
+
+    50% {
+        box-shadow: 0 0 40px rgba(255, 107, 53, 0.8);
+    }
+}
+
+/* Puntero/Flecha */
+.wheel-pointer {
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-top: 35px solid var(--accent-color);
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+    z-index: 20;
+}
+
+.wheel-pointer::after {
+    content: '';
+    position: absolute;
+    top: -35px;
+    left: -15px;
+    width: 0;
+    height: 0;
+    border-left: 15px solid transparent;
+    border-right: 15px solid transparent;
+    border-top: 28px solid #FFF8DC;
+}
+
+/* ========================================
+   INSTRUCTIONS
+   ======================================== */
+
+.instructions {
+    margin-top: 30px;
+    text-align: center;
+    padding: 15px 25px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.instructions p {
+    font-size: 1rem;
+    opacity: 0.9;
+}
+
+/* ========================================
+   FOOTER
+   ======================================== */
+
+.footer {
+    margin-top: 20px;
+    padding: 15px;
+    text-align: center;
+    opacity: 0.5;
+    font-size: 0.8rem;
+}
+
+/* ========================================
+   MODAL
+   ======================================== */
+
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.modal-content {
+    background: linear-gradient(145deg, #2a2a4e, #1a1a2e);
+    border-radius: 24px;
+    padding: 40px 30px;
+    text-align: center;
+    max-width: 90%;
+    width: 350px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    animation: slideUp 0.4s ease;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.result-icon {
+    font-size: 4rem;
+    margin-bottom: 15px;
+    animation: bounce 0.6s ease;
+}
+
+@keyframes bounce {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-20px);
+    }
+}
+
+.modal-content h2 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    background: var(--gradient-gold);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.modal-content.loser h2 {
+    background: linear-gradient(135deg, #888, #666);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.modal-content p {
+    font-size: 1rem;
+    opacity: 0.8;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+#result-image {
+    max-width: 150px;
+    max-height: 150px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.coupon-button {
+    display: inline-block;
+    padding: 15px 30px;
+    background: var(--gradient-gold);
+    color: #1a1a2e;
+    text-decoration: none;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(255, 215, 0, 0.4);
+}
+
+.coupon-button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 30px rgba(255, 215, 0, 0.6);
+}
+
+.close-button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    color: white;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.close-button:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+@media (max-width: 400px) {
+    .wheel-frame {
+        width: 300px;
+        height: 300px;
+    }
+
+    #wheel-canvas {
+        width: 300px;
+        height: 300px;
+    }
+
+    .spin-button {
+        width: 70px;
+        height: 70px;
+        font-size: 0.8rem;
+    }
+
+    .title {
+        font-size: 1.6rem;
+    }
+}
+
+@media (min-width: 768px) {
+    .wheel-frame {
+        width: 400px;
+        height: 400px;
+    }
+
+    #wheel-canvas {
+        width: 400px;
+        height: 400px;
+    }
+
+    .spin-button {
+        width: 90px;
+        height: 90px;
+    }
+}
+
+/* ========================================
+   CONFETTI (para ganadores)
+   ======================================== */
+
+.confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background: var(--accent-color);
+    animation: confettiFall 3s linear forwards;
+    z-index: 999;
+}
+
+@keyframes confettiFall {
+    0% {
+        transform: translateY(-100vh) rotate(0deg);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+/* ========================================
+   TEMPLATES
+   ======================================== */
+
+/* Neon Theme */
+.theme-neon {
+    --primary-color: #00ff88;
+    --secondary-color: #ff00ff;
+    --background-color: #0a0a0a;
+}
+
+.theme-neon .spin-button {
+    box-shadow:
+        0 0 20px var(--primary-color),
+        0 0 40px var(--primary-color),
+        inset 0 0 20px rgba(0, 255, 136, 0.2);
+}
+
+.theme-neon .wheel-pointer {
+    border-top-color: var(--primary-color);
+    filter: drop-shadow(0 0 15px var(--primary-color));
+}
+
+/* Corporate Theme */
+.theme-corporate {
+    --primary-color: #2563eb;
+    --secondary-color: #1e40af;
+    --background-color: #f8fafc;
+    --text-color: #1e293b;
+}
+
+/* Festive Theme */
+.theme-festive {
+    --primary-color: #ef4444;
+    --secondary-color: #22c55e;
+    --accent-color: #fbbf24;
+}
+
+/* Elegant Theme */
+.theme-elegant {
+    --primary-color: #8b5cf6;
+    --secondary-color: #6366f1;
+    --background-color: #18181b;
+    --accent-color: #e2e8f0;
+}
