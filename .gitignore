@@ -18,11 +18,16 @@ backups/
 n8n_workflows/
 Documentacion_coupontools/
 *.sql
-*.js
-*.txt
-*.json
+
+# Root scripts (but allow public JS)
+/*.js
+!public/js/
+
+# JSON (but allow package.json and public assets)
+/*.json
 !package.json
 !package-lock.json
+!public/
 
 # Logs
 logs/
