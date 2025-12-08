@@ -187,6 +187,25 @@ function setupEventListeners() {
             reader.readAsDataURL(file);
         }
     });
+
+    // Auth Required Toggle
+    const authReqCheckbox = document.getElementById('auth-required');
+    if (authReqCheckbox) {
+        authReqCheckbox.addEventListener('change', (e) => {
+            document.getElementById('auth-config-panel').style.display = e.target.checked ? 'block' : 'none';
+        });
+    }
+
+    // Ticket Validation Toggle
+    const ticketValSelect = document.getElementById('ticket-validation-type');
+    if (ticketValSelect) {
+        ticketValSelect.addEventListener('change', (e) => {
+            const secretGroup = document.getElementById('secret-code-group');
+            if (secretGroup) {
+                secretGroup.style.display = e.target.value === 'shared_secret' ? 'block' : 'none';
+            }
+        });
+    }
 }
 
 // ==========================================
@@ -629,7 +648,18 @@ async function handleDesignRouletteSelect(e) {
 
         // Cargar Auth
         document.getElementById('auth-required').checked = currentRoulette.auth_required || false;
+        document.getElementById('auth-config-panel').style.display = currentRoulette.auth_required ? 'block' : 'none';
+
+        document.getElementById('auth-mode').value = currentRoulette.auth_mode || 'pre_spin';
+        document.getElementById('frequency-type').value = currentRoulette.frequency_type || 'daily';
+
+        document.getElementById('ticket-validation-type').value = currentRoulette.ticket_validation_type || 'none';
+        document.getElementById('secret-code-group').style.display = (currentRoulette.ticket_validation_type === 'shared_secret') ? 'block' : 'none';
+
+        document.getElementById('secret-code').value = currentRoulette.secret_code || '';
+        document.getElementById('register-redirect-url').value = currentRoulette.register_redirect_url || '';
         document.getElementById('auth-webhook-url').value = currentRoulette.auth_webhook_url || '';
+        document.getElementById('auth-field-label').value = currentRoulette.auth_field_label || 'Introduce tu Email';
         try {
             const { error } = await supabase.from('ticket_history').insert({
                 roulette_id: currentRoulette.id,
@@ -650,3 +680,152 @@ async function handleDesignRouletteSelect(e) {
             alert('Error generando ticket: ' + err.message);
         }
     }
+
+}
+
+/**
+ * Guardar configuración de diseño y autenticación
+ */
+async function handleDesignSave() {
+    if (!currentRoulette) return;
+
+    const saveBtn = document.getElementById('save-design-btn');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Guardando...';
+
+    const data = {
+        // Colores
+        primary_color: document.getElementById('primary-color').value,
+        secondary_color: document.getElementById('secondary-color').value,
+        background_color: document.getElementById('background-color').value,
+        button_color: document.getElementById('button-color').value,
+        button_text_color: document.getElementById('button-text-color').value,
+
+        // Auth / Gate
+        auth_required: document.getElementById('auth-required').checked,
+        auth_mode: document.getElementById('auth-mode').value,
+        frequency_type: document.getElementById('frequency-type').value,
+        ticket_validation_type: document.getElementById('ticket-validation-type').value,
+        secret_code: document.getElementById('secret-code').value || null,
+        register_redirect_url: document.getElementById('register-redirect-url').value || null,
+        auth_webhook_url: document.getElementById('auth-webhook-url').value || null,
+        auth_field_label: document.getElementById('auth-field-label').value || 'Introduce tu Email',
+
+        // Integraciones
+        n8n_webhook_url: document.getElementById('design-n8n-webhook').value || null,
+        n8n_get_campaigns_url: document.getElementById('design-n8n-get-campaigns').value || null,
+        coupontools_client_id: document.getElementById('coupontools-client-id').value || null,
+        coupontools_client_secret: document.getElementById('coupontools-client-secret').value || null,
+
+        coupontools_campaign_id: document.getElementById('design-coupontools-campaign').value || null
+    };
+
+    // Actualizar template si hay uno seleccionado activo
+    const activeTemplateBtn = document.querySelector('.template-btn.active');
+    if (activeTemplateBtn) {
+        data.template = activeTemplateBtn.dataset.template;
+    }
+
+    // Uploads
+    const logoFile = document.getElementById('logo-upload').files[0];
+    const templateFile = document.getElementById('template-upload').files[0];
+    const bgFile = document.getElementById('background-upload').files[0];
+
+    try {
+        if (logoFile) {
+            data.logo_url = await uploadFile(logoFile, `roulettes/${currentRoulette.id}/logo`);
+        }
+        if (templateFile) {
+            data.template_frame_url = await uploadFile(templateFile, `roulettes/${currentRoulette.id}/template`);
+        }
+        if (bgFile) {
+            data.background_image_url = await uploadFile(bgFile, `roulettes/${currentRoulette.id}/background`);
+        }
+
+        // Rotación
+        data.template_rotation_offset = parseInt(document.getElementById('template-rotation').value) || 0;
+
+        const { error } = await supabase
+            .from('roulettes')
+            .update(data)
+            .eq('id', currentRoulette.id);
+
+        if (error) throw error;
+
+        alert('¡Diseño y configuración guardados!');
+        await loadRoulettes();
+
+    } catch (error) {
+        console.error('Error saving design:', error);
+        alert('Error al guardar: ' + error.message);
+    } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Guardar Diseño y Configuración';
+    }
+}
+
+/**
+ * Subir archivo a Storage
+ */
+async function uploadFile(file, path) {
+    const fileExt = file.name.split('.').pop();
+    const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+    const filePath = `${path}/${fileName}`;
+
+    /* 
+       NOTA: Se asume que el bucket 'roulette-assets' es público y existe.
+       Si falla, verificar policies de storage.
+    */
+
+    const { error: uploadError } = await supabase.storage
+        .from('roulette-assets')
+        .upload(filePath, file);
+
+    if (uploadError) throw uploadError;
+
+    const { data: { publicUrl } } = supabase.storage
+        .from('roulette-assets')
+        .getPublicUrl(filePath);
+
+    return publicUrl;
+}
+
+/**
+ * Generar Ticket Manual
+ */
+async function generateManualTicket() {
+    if (!currentRoulette) return;
+
+    const token = 'MANUAL-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+    try {
+        // Usamos insertar en tabla log o solo generamos URL?
+        // El frontend valida contra n8n usualmente, pero si usamos QR dinámico estricto se guarda en localstorage?
+        // Ah, schema.sql crea ticket_history, así que lo guardamos.
+
+        const { error } = await supabase.from('ticket_history').insert({
+            roulette_id: currentRoulette.id,
+            ticket_token: token
+        });
+
+        if (error) throw error;
+
+        const baseUrl = window.location.href.replace(/\/admin\/.*$/, '');
+        const ticketUrl = `${baseUrl}/public/index.html?r=${currentRoulette.slug}&t=${token}`;
+
+        prompt("🎟️ PASE GENERADO\nCopia este enlace:", ticketUrl);
+
+    } catch (err) {
+        console.error(err);
+        alert('Error generando ticket: ' + err.message);
+    }
+}
+
+function loadCouponToolsCampaigns() {
+    alert('Funcionalidad pendiente: Cargar campañas desde n8n.');
+}
+
+function populateCampaignSelect(selectId, selectedValue = null) {
+    // Placeholder
+    // Aquí se deberían poblar las opciones del select
+}
