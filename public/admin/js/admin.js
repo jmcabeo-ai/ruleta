@@ -668,9 +668,9 @@ async function handleDesignRouletteSelect(e) {
 
             if (error) throw error;
 
-            // Generar URL
-            const baseUrl = window.location.href.replace(/\/admin\/.*$/, '');
-            const ticketUrl = `${baseUrl}/public/index.html?r=${currentRoulette.slug}&t=${token}`;
+            // Generar URL (Asumiendo que /public es el root, la URL es /index.html o /)
+            const baseUrl = window.location.origin;
+            const ticketUrl = `${baseUrl}/index.html?r=${currentRoulette.slug}&t=${token}`;
 
             // Mostrar Prompt para copiar
             prompt("🎟️ PASE GENERADO\nCopia este enlace para el cliente:", ticketUrl);
