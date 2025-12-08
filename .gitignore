@@ -12,22 +12,23 @@ package-lock.json
 .env
 .env.local
 
-# EXCLUDE ADMIN & BACKEND (Deploy only Public)
-admin/
+# EXCLUDE BACKEND & SENSITIVE
 backups/
 n8n_workflows/
 Documentacion_coupontools/
 *.sql
 
-# Root scripts (but allow public JS)
+# Root scripts (but allow public/admin JS)
 /*.js
 !public/js/
+!admin/js/
 
 # JSON (but allow package.json and public assets)
 /*.json
 !package.json
 !package-lock.json
 !public/
+!admin/
 
 # Logs
 logs/

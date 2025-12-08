@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔧 Panel de Administración - Ruleta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-card">
+            <h1>🎡 Panel Admin</h1>
+            <p>Ingresa la contraseña para acceder</p>
+            <form id="login-form">
+                <input type="password" id="password" placeholder="Contraseña" autocomplete="current-password">
+                <button type="submit">Entrar</button>
+            </form>
+            <p id="login-error" class="error"></p>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="dashboard" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>🎡 Ruleta Admin</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-section="roulettes">
+                    <span class="nav-icon">📋</span>
+                    <span>Mis Ruletas</span>
+                </button>
+                <button class="nav-item" data-section="prizes">
+                    <span class="nav-icon">🎁</span>
+                    <span>Premios</span>
+                </button>
+                <button class="nav-item" data-section="design">
+                    <span class="nav-icon">🎨</span>
+                    <span>Diseño</span>
+                </button>
+                <button class="nav-item" data-section="stats">
+                    <span class="nav-icon">📊</span>
+                    <span>Estadísticas</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="logout-btn">Cerrar sesión</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Section: Roulettes -->
+            <section id="section-roulettes" class="section active">
+                <div class="section-header">
+                    <h1>Mis Ruletas</h1>
+                    <button id="create-roulette-btn" class="btn btn-primary">
+                        + Nueva Ruleta
+                    </button>
+                </div>
+                <div id="roulettes-list" class="roulettes-grid">
+                    <!-- Roulettes loaded dynamically -->
+                </div>
+            </section>
+
+            <!-- Section: Prizes -->
+            <section id="section-prizes" class="section">
+                <div class="section-header">
+                    <h1>Configurar Premios</h1>
+                    <select id="roulette-selector" class="roulette-selector">
+                        <option value="">Selecciona una ruleta</option>
+                    </select>
+                </div>
+
+                <div id="prizes-container" style="display: none;">
+                    <div class="prizes-header">
+                        <div class="win-rate">
+                            <span>Tasa de ganancia:</span>
+                            <strong id="win-rate-display">0%</strong>
+                        </div>
+                        <button id="add-prize-btn" class="btn btn-primary">
+                            + Añadir Premio
+                        </button>
+                    </div>
+
+                    <div id="prizes-list" class="prizes-list">
+                        <!-- Prizes loaded dynamically -->
+                    </div>
+
+                    <div class="loser-section">
+                        <h3>🚫 Cuña Perdedora</h3>
+                        <p>Configura la cuña para cuando el usuario no gana</p>
+                        <div id="loser-config">
+                            <!-- Loser wedge config -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: Design -->
+            <section id="section-design" class="section">
+                <div class="section-header">
+                    <h1>Personalizar Diseño</h1>
+                    <select id="design-roulette-selector" class="roulette-selector">
+                        <option value="">Selecciona una ruleta</option>
+                    </select>
+                </div>
+
+                <div id="design-container" class="design-container" style="display: none;">
+                    <div class="design-form">
+                        <div class="form-group">
+                            <label>Plantilla</label>
+                            <div class="template-grid">
+                                <button class="template-btn active" data-template="classic">
+                                    <span class="template-preview classic"></span>
+                                    <span>Clásico</span>
+                                </button>
+                                <button class="template-btn" data-template="neon">
+                                    <span class="template-preview neon"></span>
+                                    <span>Neón</span>
+                                </button>
+                                <button class="template-btn" data-template="corporate">
+                                    <span class="template-preview corporate"></span>
+                                    <span>Corporativo</span>
+                                </button>
+                                <button class="template-btn" data-template="festive">
+                                    <span class="template-preview festive"></span>
+                                    <span>Festivo</span>
+                                </button>
+                                <button class="template-btn" data-template="elegant">
+                                    <span class="template-preview elegant"></span>
+                                    <span>Elegante</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="primary-color">Color Principal</label>
+                            <div class="color-input">
+                                <input type="color" id="primary-color" value="#FF6B35">
+                                <input type="text" id="primary-color-text" value="#FF6B35">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="secondary-color">Color Secundario</label>
+                            <div class="color-input">
+                                <input type="color" id="secondary-color" value="#004E89">
+                                <input type="text" id="secondary-color-text" value="#004E89">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="background-color">Color de Fondo</label>
+                            <div class="color-input">
+                                <input type="color" id="background-color" value="#1a1a2e">
+                                <input type="text" id="background-color-text" value="#1a1a2e">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="logo-upload">Logo (opcional)</label>
+                            <input type="file" id="logo-upload" accept="image/*">
+                            <img id="logo-preview" src="" alt="" style="display: none;">
+                        </div>
+
+                        <hr style="margin: 20px 0; border-color: rgba(255,255,255,0.1);">
+                        <h4 style="color: #FFD700; margin-bottom: 15px;">🔘 Botón Central (GIRAR)</h4>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="button-color">Color del Botón</label>
+                                <div class="color-input">
+                                    <input type="color" id="button-color" value="#FFD700">
+                                    <input type="text" id="button-color-text" value="#FFD700">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="button-text-color">Color del Texto</label>
+                                <div class="color-input">
+                                    <input type="color" id="button-text-color" value="#1a1a2e">
+                                    <input type="text" id="button-text-color-text" value="#1a1a2e">
+                                </div>
+                            </div>
+                        </div>
+
+                        <h4 style="color: #FFD700; margin-bottom: 15px;">🎨 Plantilla de la Ruleta</h4>
+
+                        <div class="form-group">
+                            <label for="template-upload">🎡 Imagen de la Ruleta (PNG)</label>
+                            <input type="file" id="template-upload" accept="image/png,image/jpeg,image/webp">
+                            <small style="color: #888;">Imagen cuadrada de la ruleta con todos los segmentos
+                                diseñados</small>
+                            <div id="template-preview-container" style="margin-top: 10px; display: none;">
+                                <img id="template-preview" src="" alt="Preview"
+                                    style="max-width: 150px; border-radius: 50%; border: 2px solid var(--admin-border);">
+                                <button type="button" id="remove-template-btn" class="btn btn-danger"
+                                    style="margin-left: 10px; padding: 5px 10px;">✕</button>
+                            </div>
+
+                            <div class="form-group" style="margin-top: 15px;">
+                                <label for="template-rotation">🔄 Ajuste de Rotación (Grados)</label>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="range" id="template-rotation" min="0" max="360" value="0"
+                                        style="flex: 1;">
+                                    <span id="rotation-value" style="width: 40px; text-align: right;">0°</span>
+                                </div>
+                                <small style="color: #888;">Ajusta este valor si los iconos no están alineados con tus
+                                    cuñas</small>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="background-upload">🖼️ Imagen de Fondo (opcional)</label>
+                            <input type="file" id="background-upload" accept="image/png,image/jpeg,image/webp">
+                            <small style="color: #888;">Fondo de la página de la ruleta</small>
+                            <div id="background-preview-container" style="margin-top: 10px; display: none;">
+                                <img id="background-preview" src="" alt="Preview"
+                                    style="max-width: 150px; border-radius: 8px; border: 2px solid var(--admin-border);">
+                                <button type="button" id="remove-background-btn" class="btn btn-danger"
+                                    style="margin-left: 10px; padding: 5px 10px;">✕</button>
+                            </div>
+                        </div>
+
+                        <hr style="margin: 20px 0; border-color: rgba(255,255,255,0.1);">
+                        <h4 style="color: #FFD700; margin-bottom: 15px;">🔒 Estrategia de Acceso y Fraude</h4>
+
+                        <div class="form-group checkbox-group"
+                            style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 4px;">
+                            <label style="display: flex; align-items: center; cursor: pointer;">
+                                <input type="checkbox" id="auth-required" style="width: auto; margin-right: 10px;">
+                                <strong>Activar Control de Acceso</strong>
+                            </label>
+                        </div>
+
+                        <!-- Panel de Configuración Avanzada (Se muestra si auth-required está activo) -->
+                        <div id="auth-config-panel"
+                            style="margin-top: 15px; border-left: 2px solid #FFD700; padding-left: 15px; display: none;">
+
+                            <div class="form-group">
+                                <label for="auth-mode">¿Cuándo pedir datos?</label>
+                                <select id="auth-mode">
+                                    <option value="pre_spin">Antes de Girar (Gate / Tickets)</option>
+                                    <option value="post_spin">Al Ganar (Viral / Redes Sociales)</option>
+                                </select>
+                                <small style="color: #888;">'Antes' bloquea el acceso. 'Al ganar' deja jugar GRATIS y
+                                    pide registro para el premio.</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="frequency-type">Frecuencia de Juego</label>
+                                <select id="frequency-type">
+                                    <option value="daily">1 vez cada 24 horas</option>
+                                    <option value="once">1 vez en la vida (Único)</option>
+                                    <option value="unlimited">Ilimitado (Pruebas)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ticket-validation-type">Sistema Anti-Fraude (Tickets)</label>
+                                <select id="ticket-validation-type">
+                                    <option value="none">Ninguno (Solo Email)</option>
+                                    <option value="dynamic_qr">QR Dinámico (Requiere ?t=CODIGO)</option>
+                                    <option value="shared_secret">Clave Secreta (Código del Día)</option>
+                                </select>
+                                <small style="color: #888;">'QR Dinámico' requiere URL única. 'Clave Secreta' pide un
+                                    código común.</small>
+                            </div>
+
+                            <div class="form-group" id="secret-code-group" style="display: none;">
+                                <label for="secret-code">Clave Secreta (Para validar tickets)</label>
+                                <input type="text" id="secret-code" placeholder="Ej: PIZZA24">
+                                <small style="color: #888;">El código que el cliente debe introducir para jugar.</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="register-redirect-url">URL Registro (Si no existe usuario)</label>
+                                <input type="url" id="register-redirect-url"
+                                    placeholder="https://tudominio.com/registro">
+                                <small style="color: #888;">A donde enviamos al usuario si n8n dice que no está
+                                    registrado.</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="auth-webhook-url">URL Webhook n8n (Lógica)</label>
+                                <input type="url" id="auth-webhook-url"
+                                    placeholder="https://tu-n8n.com/webhook/check-user" style="font-family: monospace;">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="auth-field-label">Etiqueta del Campo</label>
+                                <input type="text" id="auth-field-label" value="Introduce tu Email">
+                            </div>
+
+                            <!-- Generador Manual Tickets -->
+                            <hr style="margin: 15px 0; border-color: rgba(255,255,255,0.1);">
+                            <label>Generador de Pase (Si falla impresora)</label>
+                            <div style="display: flex; gap: 10px;">
+                                <button type="button" class="btn btn-secondary" onclick="generateManualTicket()">
+                                    🎫 Generar QR Manual
+                                </button>
+                            </div>
+                        </div>
+
+                        <hr style="margin: 20px 0; border-color: rgba(255,255,255,0.1);">
+                        <h4 style="color: #FFD700; margin-bottom: 15px;">🔌 Integraciones</h4>
+
+                        <div class="form-group">
+                            <label for="design-n8n-webhook">URL Webhook n8n</label>
+                            <input type="url" id="design-n8n-webhook" placeholder="https://..."
+                                style="font-family: monospace;">
+                            <small style="color: #888;">URL para enviar datos de ganadores/perdedores</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Configuración Carga de Campañas (n8n)</label>
+                            <input type="url" id="design-n8n-get-campaigns"
+                                placeholder="https://.../webhook/get-campaigns"
+                                style="font-family: monospace; margin-bottom: 10px;">
+
+                            <div class="form-row">
+                                <input type="text" id="coupontools-client-id" placeholder="Client ID"
+                                    style="font-family: monospace;">
+                                <input type="password" id="coupontools-client-secret" placeholder="Client Secret"
+                                    style="font-family: monospace;">
+                            </div>
+                            <small style="color: #888;">Introduce la URL del webhook de n8n que trae las campañas, y tus
+                                credenciales (se enviarán como parámetros).</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="design-coupontools-campaign">Campaña Global (Por defecto)</label>
+                            <div style="display: flex; gap: 10px;">
+                                <select id="design-coupontools-campaign" style="flex: 1;">
+                                    <option value="">Selecciona una campaña...</option>
+                                </select>
+                                <button type="button" id="refresh-campaigns-btn" class="btn btn-secondary"
+                                    onclick="loadCouponToolsCampaigns()">
+                                    🔄
+                                </button>
+                            </div>
+                            <small style="color: #888;">ID de campaña global si el premio no tiene uno
+                                específico</small>
+                        </div>
+
+                        <button id="save-design-btn" class="btn btn-primary btn-block" onclick="handleDesignSave()">
+                            Guardar Diseño y Configuración
+                        </button>
+                    </div>
+
+                    <div class="design-preview">
+                        <h3>Vista Previa</h3>
+                        <div class="preview-frame">
+                            <iframe id="preview-iframe" src=""></iframe>
+                        </div>
+                        <a id="preview-link" href="" target="_blank" class="btn btn-secondary">
+                            Abrir en nueva pestaña
+                        </a>
+                    </div>
+            </section>
+
+            <!-- Section: Stats -->
+            <section id="section-stats" class="section">
+                <div class="section-header">
+                    <h1>Estadísticas</h1>
+                    <select id="stats-roulette-selector" class="roulette-selector">
+                        <option value="">Selecciona una ruleta</option>
+                    </select>
+                </div>
+
+                <div id="stats-container" style="display: none;">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-icon">🎯</span>
+                            <div class="stat-value" id="total-spins">0</div>
+                            <div class="stat-label">Total Giros</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-icon">🏆</span>
+                            <div class="stat-value" id="total-winners">0</div>
+                            <div class="stat-label">Ganadores</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-icon">📈</span>
+                            <div class="stat-value" id="win-percentage">0%</div>
+                            <div class="stat-label">% Ganancia</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-icon">👥</span>
+                            <div class="stat-value" id="unique-users">0</div>
+                            <div class="stat-label">Usuarios Únicos</div>
+                        </div>
+                    </div>
+
+                    <div class="prizes-stats">
+                        <h3>Premios Entregados</h3>
+                        <table id="prizes-stats-table" class="stats-table">
+                            <thead>
+                                <tr>
+                                    <th>Premio</th>
+                                    <th>Ganadores</th>
+                                    <th>Límite</th>
+                                    <th>Probabilidad</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div class="recent-spins">
+                        <h3>Últimos Giros</h3>
+                        <div id="recent-spins-list" class="spins-list">
+                            <!-- Recent spins loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: Create/Edit Roulette -->
+    <div id="roulette-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="roulette-modal-title">Nueva Ruleta</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="roulette-form">
+                <input type="hidden" id="roulette-id">
+
+                <div class="form-group">
+                    <label for="roulette-name">Nombre de la Ruleta *</label>
+                    <input type="text" id="roulette-name" required placeholder="Ej: Promoción Navidad">
+                </div>
+
+                <div class="form-group">
+                    <label for="roulette-slug">URL amigable (slug) *</label>
+                    <div class="input-prefix">
+                        <span>ruleta.com/</span>
+                        <input type="text" id="roulette-slug" required placeholder="promo-navidad">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="spins-per-user">Giros por usuario</label>
+                    <input type="number" id="spins-per-user" value="1" min="1" max="10">
+                </div>
+
+                <div class="form-group">
+                    <label for="n8n-webhook">Webhook n8n (para generar cupones)</label>
+                    <input type="url" id="n8n-webhook" placeholder="https://n8n.captialeads.com/webhook/...">
+                </div>
+
+                <div class="form-group">
+                    <label for="coupontools-campaign">CouponTools Campaign ID (por defecto)</label>
+                    <input type="text" id="coupontools-campaign" placeholder="cam_XXXXXX">
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary modal-close">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Create/Edit Prize -->
+    <div id="prize-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="prize-modal-title">Nuevo Premio</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="prize-form">
+                <input type="hidden" id="prize-id">
+                <input type="hidden" id="prize-roulette-id">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prize-name">Nombre del Premio *</label>
+                        <input type="text" id="prize-name" required placeholder="Ej: Hamburguesa Gratis">
+                    </div>
+                    <div class="form-group">
+                        <label for="prize-probability">Probabilidad (1-100) *</label>
+                        <input type="number" id="prize-probability" required min="0" max="100" value="10">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="prize-description">Descripción</label>
+                    <textarea id="prize-description" placeholder="Descripción del premio..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prize-max-winners">Máx. Ganadores (0 = ilimitado)</label>
+                        <input type="number" id="prize-max-winners" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="prize-coupon-id">Campaña CouponTools</label>
+                        <div style="display: flex; gap: 5px;">
+                            <select id="prize-coupon-id" style="flex: 1;">
+                                <option value="">Global (usar por defecto)</option>
+                            </select>
+                            <button type="button" class="btn btn-secondary" onclick="loadCouponToolsCampaigns()"
+                                title="Recargar campañas">🔄</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prize-wedge-color">Color de la Cuña</label>
+                        <input type="color" id="prize-wedge-color" value="#FF6B35">
+                    </div>
+                    <div class="form-group">
+                        <label for="prize-icon-upload">🖼️ Icono del Premio</label>
+                        <input type="file" id="prize-icon-upload" accept="image/png,image/jpeg,image/webp">
+                        <small style="color: #888;">Se mostrará dentro de la cuña</small>
+                        <div id="prize-icon-preview-container" style="margin-top: 5px; display: none;">
+                            <img id="prize-icon-preview" src="" alt="" style="max-width: 50px; max-height: 50px;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="prize-image-upload">Imagen del Premio (opcional)</label>
+                    <input type="file" id="prize-image-upload" accept="image/png,image/jpeg,image/webp">
+                    <small style="color: #888;">Se muestra al ganar</small>
+                    <div id="prize-image-preview-container" style="margin-top: 5px; display: none;">
+                        <img id="prize-image-preview" src="" alt=""
+                            style="max-width: 80px; max-height: 80px; border-radius: 8px;">
+                    </div>
+                </div>
+
+
+                <div class="form-group checkbox-group"
+                    style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 4px; margin-top: 10px;">
+                    <label style="display: flex; align-items: center; cursor: pointer;">
+                        <input type="checkbox" id="prize-show-title" checked style="width: auto; margin-right: 10px;">
+                        Mostrar título del premio en la cuña
+                    </label>
+                </div>
+
+                <div class="form-group checkbox-group"
+                    style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 4px; margin-top: 10px;">
+                    <label style="display: flex; align-items: center; cursor: pointer;">
+                        <input type="checkbox" id="prize-is-loser" style="width: auto; margin-right: 10px;">
+                        Es cuña perdedora (no premiado)
+                    </label>
+                </div>
+
+                <div id="loser-message-group" class="form-group" style="display: none; margin-top: 10px;">
+                    <label for="prize-loser-message">Mensaje al perder</label>
+                    <input type="text" id="prize-loser-message" value="¡Suerte la próxima vez!">
+                </div>
+
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary modal-close">Cancelar</button>
+                    <button type="button" id="delete-prize-btn" class="btn btn-danger"
+                        style="display: none;">Eliminar</button>
+                    <button type="submit" id="save-prize-btn" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Config -->
+    <script>
+        const SUPABASE_URL = 'https://cgxvsyswprrkrujpgdec.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNneHZzeXN3cHJya3J1anBnZGVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ5Mzg1OTAsImV4cCI6MjA4MDUxNDU5MH0.9-gnj4Ml5gWMA6FDRCG45pc1Ja7y0FHFk6NsGcntvEw';
+        const ADMIN_PASSWORD = '1234'; // Cambiar en producción
+    </script>
+
+    <!-- Admin Logic -->
+    <script src="js/admin.js"></script>
+</body>
+
+</html>
