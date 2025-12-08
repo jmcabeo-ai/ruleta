@@ -825,7 +825,62 @@ function loadCouponToolsCampaigns() {
     alert('Funcionalidad pendiente: Cargar campañas desde n8n.');
 }
 
-function populateCampaignSelect(selectId, selectedValue = null) {
     // Placeholder
     // Aquí se deberían poblar las opciones del select
+}
+
+// ==========================================
+// UTILITIES & HELPERS
+// ==========================================
+
+function escapeHtml(text) {
+    if (!text) return text;
+    return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function closeAllModals() {
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.style.display = 'none';
+    });
+}
+
+// ==========================================
+// STATS MANAGEMENT
+// ==========================================
+
+async function handleStatsRouletteSelect(e) {
+    const rouletteId = e.target.value;
+    const container = document.getElementById('stats-container');
+
+    if (!rouletteId) {
+        container.style.display = 'none';
+        return;
+    }
+
+    currentRoulette = roulettes.find(r => r.id === rouletteId);
+    container.style.display = 'block';
+
+    // Reset stats display
+    document.getElementById('total-spins').textContent = 'Cargando...';
+    document.getElementById('total-winners').textContent = '-';
+    document.getElementById('win-percentage').textContent = '-';
+    document.getElementById('unique-users').textContent = '-';
+    document.getElementById('recent-spins-list').innerHTML = '<p>Cargando datos...</p>';
+
+    await loadRouletteStats(rouletteId);
+}
+
+async function loadRouletteStats(rouletteId) {
+    // Implementación básica de carga de estadísticas
+    // Se puede expandir luego conectando con ticket_history o una tabla de analytics
+    document.getElementById('total-spins').textContent = '0';
+    document.getElementById('total-winners').textContent = '0';
+    document.getElementById('win-percentage').textContent = '0%';
+    document.getElementById('unique-users').textContent = '0';
+    document.getElementById('recent-spins-list').innerHTML = '<p class="empty-text">No hay datos recientes</p>';
 }
