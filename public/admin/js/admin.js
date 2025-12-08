@@ -825,6 +825,7 @@ function loadCouponToolsCampaigns() {
     alert('Funcionalidad pendiente: Cargar campañas desde n8n.');
 }
 
+function populateCampaignSelect(selectId, selectedValue = null) {
     // Placeholder
     // Aquí se deberían poblar las opciones del select
 }
